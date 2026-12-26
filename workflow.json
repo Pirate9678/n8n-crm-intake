@@ -1,0 +1,172 @@
+{
+  "name": "CRM intake and agent assignment",
+  "nodes": [
+    {
+      "parameters": {},
+      "id": "f3d794d7-59d5-4331-86b4-533cfcd4b3d4",
+      "name": "Manual Trigger",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "return [\n  {\n    \"id\": \"L-101\",\n    \"email\": \"maya@example.com\",\n    \"message\": \"Need CRM automation\"\n  },\n  {\n    \"id\": \"L-102\",\n    \"email\": \" MAYA@example.com \",\n    \"message\": \"Follow-up\"\n  },\n  {\n    \"id\": \"L-103\",\n    \"email\": \"invalid\",\n    \"message\": \"Need support\"\n  },\n  {\n    \"id\": \"L-104\",\n    \"email\": \"rohan@example.com\",\n    \"message\": \"\"\n  },\n  {\n    \"id\": \"L-105\",\n    \"email\": \"lee@example.com\",\n    \"message\": \"Connect forms to our API\"\n  },\n  {\"id\":\"L-106\",\"email\":\"sam@example.com\",\"message\":\"Need support with login\"},\n  {\"id\":\"L-107\",\"email\":\"kai@example.com\",\"message\":\"General question\"}\n].map(json => ({json}));"
+      },
+      "id": "028131fc-3d87-4c2d-a855-fa8303467d4a",
+      "name": "Sample payload",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        230,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "const transform = function(rows){return rows.map((r,i)=>({id:String(r.id??\"L-\"+(i+1)),email:String(r.email??\"\").trim().toLowerCase(),message:String(r.message??\"\").trim()}))};\nreturn transform($input.all().map(item => item.json)).map(json => ({json}));"
+      },
+      "id": "3e946bc9-14be-4e39-888e-80e04d452fbb",
+      "name": "Normalize",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        460,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "const transform = function(rows){return rows.map(r=>({...r,status:!(/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(r.email))||!r.message?\"Review\":\"Valid\",detail:!(/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(r.email))?\"Invalid email\":!r.message?\"Missing enquiry\":\"Valid payload\"}))};\nreturn transform($input.all().map(item => item.json)).map(json => ({json}));"
+      },
+      "id": "a09c8d28-24fe-4b02-a5af-debb35ad92b5",
+      "name": "Validate",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        690,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "const transform = function(rows){const seen=new Set();return rows.map(r=>{if(r.status!==\"Valid\")return r;if(seen.has(r.email))return {...r,status:\"Skipped\",detail:\"Duplicate email in batch\"};seen.add(r.email);return r})};\nreturn transform($input.all().map(item => item.json)).map(json => ({json}));"
+      },
+      "id": "db6754e7-09bd-4702-99ec-554bc28161f6",
+      "name": "Deduplicate",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        920,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "const transform = function(rows){\n  return rows.map(r => {\n    if (r.status !== \"Valid\") return {...r, agent:null, team:null};\n    const rules = [\n      [/\\b(support|help|issue|bug|login|error)\\b/i, \"Support\", \"Riya\"],\n      [/\\b(api|integration|connect|webhook|forms?)\\b/i, \"Integrations\", \"Dev\"],\n      [/\\b(crm|sales|automation|pricing|quote)\\b/i, \"Sales\", \"Asha\"]\n    ];\n    const [pattern,team,agent] = rules.find(([test]) => test.test(r.message)) || [null,\"General\",\"Noor\"];\n    const keyword = pattern?.exec(r.message)[0];\n    return {...r,agent,team,detail:keyword ? \"Matched: \"+keyword : \"Default assignment\"};\n  });\n};\nreturn transform($input.all().map(item => item.json)).map(json => ({json}));"
+      },
+      "id": "53507ca5-6a8e-4a59-9e25-0a1103d23283",
+      "name": "Assign agent",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1150,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "const transform = function(rows){return rows.map(r=>({...r,status:r.status===\"Valid\"?\"Accepted\":r.status,destination:r.status===\"Valid\"?\"crm_preview\":r.status===\"Review\"?\"human_review\":\"discard_duplicate\",detail:r.detail}))};\nreturn transform($input.all().map(item => item.json)).map(json => ({json}));"
+      },
+      "id": "6b5c3ab8-6588-4604-929e-2e78dba178be",
+      "name": "Route",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1390,
+        0
+      ]
+    }
+  ],
+  "connections": {
+    "Manual Trigger": {
+      "main": [
+        [
+          {
+            "node": "Sample payload",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Sample payload": {
+      "main": [
+        [
+          {
+            "node": "Normalize",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Normalize": {
+      "main": [
+        [
+          {
+            "node": "Validate",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Validate": {
+      "main": [
+        [
+          {
+            "node": "Deduplicate",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Deduplicate": {
+      "main": [
+        [
+          {
+            "node": "Assign agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Assign agent": {
+      "main": [
+        [
+          {
+            "node": "Route",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  }
+}

@@ -1,0 +1,39 @@
+{
+  "records": [
+    {
+      "id": "L-101",
+      "email": "maya@example.com",
+      "message": "Need CRM automation"
+    },
+    {
+      "id": "L-102",
+      "email": " MAYA@example.com ",
+      "message": "Follow-up"
+    },
+    {
+      "id": "L-103",
+      "email": "invalid",
+      "message": "Need support"
+    },
+    {
+      "id": "L-104",
+      "email": "rohan@example.com",
+      "message": ""
+    },
+    {
+      "id": "L-105",
+      "email": "lee@example.com",
+      "message": "Connect forms to our API"
+    },
+    {
+      "id": "L-106",
+      "email": "sam@example.com",
+      "message": "Need support with login"
+    },
+    {
+      "id": "L-107",
+      "email": "kai@example.com",
+      "message": "General question"
+    }
+  ]
+}
