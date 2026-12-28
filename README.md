@@ -2,6 +2,12 @@
 
 Validate incoming enquiries, deduplicate by normalized email within each batch and assign a sample owner. Support takes priority over integrations and sales. Noor receives general enquiries. Invalid records go to review. Assignments use deterministic rules and stay in the response.
 
+## Contents
+
+- [Run in n8n](#run-in-n8n)
+- [Run via HTTP](#run-via-http)
+- [Check the code](#check-the-code)
+
 ## Run in n8n
 
 1. Import **workflow.json** into a new n8n workflow.
