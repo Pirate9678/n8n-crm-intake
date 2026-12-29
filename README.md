@@ -14,6 +14,8 @@ Validate incoming enquiries, deduplicate by normalized email within each batch a
 2. Click **Execute workflow**. The manual trigger loads synthetic records. No credentials are needed.
 3. Open **Route** to see the results. To try other inputs, edit **Sample payload** and run again.
 
+With the included sample, expect four enquiries accepted, one duplicate skipped and two sent for review.
+
 Manual Trigger → Sample payload → Normalize → Validate → Deduplicate → Assign agent → Route
 
 ## Run via HTTP
