@@ -2,6 +2,7 @@
 // sample.json and checks both paths agree on status and agent assignment.
 const assert = require('node:assert/strict')
 const sample = require('./sample.json')
+// Expected status for each sample enquiry, in order.
 const statuses = ["Accepted","Skipped","Review","Review","Accepted","Accepted","Accepted"]
 function execute(flow,body) {
   let items = [{json:{body}}]
